@@ -1,7 +1,9 @@
 import { AdaptParent } from '@tamagui/adapt'
-import { useEffect, useId } from 'react'
+import { useContext, useEffect, useId } from 'react'
 import { styled, Tooltip as TamaguiTooltip, withStaticProperties } from 'tamagui'
+import { EffectiveModalOrSheetZIndexContext } from 'ui/src/components/modal/AdaptiveWebModal'
 import { TooltipContentProps } from 'ui/src/components/tooltip/Tooltip'
+import { zIndexes } from 'ui/src/theme'
 import { useEvent } from 'utilities/src/react/hooks'
 import { useBooleanState } from 'utilities/src/react/useBooleanState'
 
@@ -13,7 +15,10 @@ const StyledContent = styled(TamaguiTooltip.Content)
 StyledContent.displayName = 'StyledContent'
 
 const HigherOrderStyledContent = StyledContent.styleable<TooltipContentProps>((props) => {
-  const { animationDirection = 'top' } = props
+  const { animationDirection = 'top', zIndex: zIndexProp, ...rest } = props
+
+  const effectiveModalZ = useContext(EffectiveModalOrSheetZIndexContext)
+  const resolvedZIndex = Math.max(zIndexProp ?? 0, (effectiveModalZ ?? 0) + 1, zIndexes.tooltip)
 
   const animationStyles: {
     opacity: 0
@@ -38,7 +43,7 @@ const HigherOrderStyledContent = StyledContent.styleable<TooltipContentProps>((p
       break
   }
 
-  return <StyledContent enterStyle={animationStyles} exitStyle={animationStyles} {...props} />
+  return <StyledContent enterStyle={animationStyles} exitStyle={animationStyles} zIndex={resolvedZIndex} {...rest} />
 })
 
 HigherOrderStyledContent.displayName = 'HigherOrderStyledContent'
